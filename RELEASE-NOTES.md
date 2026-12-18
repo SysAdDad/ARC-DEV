@@ -1,0 +1,29 @@
+# ARC 1.20.0-dev.7 — simpler service workspace and lifecycle review
+
+- Replaced the overlapping template cards/purpose selector with one conditional outcome question. Local-only setup omits web protocol/port fields; related DNS is optional for proxy routes.
+- Dashboard module controls and clickable health indicators open the existing ARC interfaces in a modal. Advanced navigation remains available.
+- Exact-hostname lifecycle inspection, per-entry selection, complete-scope removal, and NPM enable/disable previews include impact warnings, stale-state checks, typed hostname, acknowledgement, and mandatory administrator confirmation. Shared routes and unavailable inventories block Remove all. Certificates, access lists, backend apps and containers are retained.
+- Proxy editing shows and preserves its assigned certificate/access list, offers supported TLS/access/WebSocket controls, and displays current admin-path protection. Privileged Nginx rules remain managed by an NPM administrator.
+- Native service interface links are available in Connections. Read-only connection checks, health refresh and explicit SMTP test do not ask for the administrator password; saving configuration and provider changes retain confirmation.
+- Unneeded DDNS checks no longer make local-only DNS fail. Monitoring expectations distinguish intentionally disabled routes; stronger green/red badges improve contrast.
+- Alternative adapters remain beta. Coordinated Caddy removal/disable is not supported and blocks a complete-scope removal.
+- Development branch only; no production or public release changes.
+
+# ARC 1.20.0-dev.6 — modular workflows
+
+- Choose Complete service setup, Local DNS records, Public DNS records, Reverse proxy route, Dynamic DNS tracking or Custom setup from the landing page.
+- Manage individual modules without enabling Advanced view. DNS record templates open the matching local/public module.
+- Custom workflows explicitly select local DNS, public DNS and reverse proxy independently. DDNS remains an optional compatible public A-record action. Private proxy access still requires an existing access list.
+- Templates do not save connections or apply changes. Every workflow retains a destination-by-destination preview and the existing administrator confirmation control.
+- Missing connections show a setup prompt. Unused integrations are optional; alternative-provider beta disclosures remain in place.
+- No public release or production/test deployment is included in this development change.
+
+# ARC 1.20.0-dev.5 — development candidate
+
+- Preserve the guided-view preference throughout first-run setup.
+- Validate backend addresses, ports, provider prerequisites, and destination selection before advancing service wizard steps.
+- Disable DNS-only editing until a provider is connected, with a direct setup link and refreshed provider choices after setup.
+- Collapse alternative-service forms and optional monitoring/email/branding; keep selected-service setup first.
+- Return actionable dashboard errors for unreadable settings without exposing private file details.
+
+Administrator password confirmation remains required. This candidate is for development validation before public promotion.
