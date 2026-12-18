@@ -14,5 +14,12 @@ with tempfile.TemporaryDirectory() as tmp,patch.object(m,'ROOT',Path(tmp)):
  assert m.overall(m.check_one({},row,{}))=='paused'
  assert 'Intentionally removed' in row['checks'][0]['detail']
  row.pop('removed');assert m.check_one({},row,{})[0]['status']=='fail'
+ # A discovery started before deletion cannot revive its stale inventory.
+ from types import SimpleNamespace
+ ctx={'inventory':lambda:{'pi1':{'rows':[(name,'192.0.2.1','A')]}},'npm_routes':lambda:{'rows':[]},'DEMO':False,'npm_configured':lambda:False,'providers':SimpleNamespace(list_configs=lambda:[]),'service_workflow':SimpleNamespace(configs=lambda c:{'local':[],'public':[]})}
+ def in_flight():
+  m.mark_removed(name)
+  return {'pi1':{'rows':[(name,'192.0.2.1','A')]}}
+ ctx['inventory']=in_flight;m.discover(ctx);assert m.services()[name]['removed']
  m.save_service({'name':name,'action':'archive'});assert name not in m.services()
 print('PASS: intentional removal preserves historical context without stale active records; unexpected disappearance still fails; archive works.')

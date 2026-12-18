@@ -77,6 +77,7 @@ def services():
 
 def discover(ctx):
     """Group by hostname for display; preserve per-service choices and individual DNS values."""
+    discovery_started=time.time()
     inventory = ctx['inventory']()
     if ctx.get('pihole_dns_records'):
         for ident in ctx['PIS']:
@@ -125,6 +126,7 @@ def discover(ctx):
         old=services(); now=time.time()
         for name,item in candidates.items():
             prior=old.get(name,{})
+            if prior.get('removed') and prior.get('removed_at',0)>=discovery_started:continue
             before = prior.get('dns',[])
             if 'npm' in errors and prior.get('proxy') and not item.get('proxy'):item['proxy']=prior['proxy']
             # A disconnected provider must not silently disappear from this service.

@@ -1,3 +1,10 @@
+# 1.20.0-dev.11
+
+- Keep table Actions at the right and use consistent dialog Close, Cancel and Save locations.
+- Show intentionally removed services distinctly and prevent stale discovery from reviving their configuration.
+- Preserve confirmed commit results when an inventory refresh fails; restore wizard navigation after apply.
+- Keep administrator confirmation mandatory; no automatic provider synchronization.
+
 # 1.20.0-dev.10
 
 - Distinguish verified removal from an unexpected missing service; hide stale provider edit actions and retain audit history.

@@ -1,3 +1,10 @@
+# 1.20.0-dev.11
+
+- Keep table Actions at the right and use consistent dialog Close, Cancel and Save locations.
+- Show intentionally removed services distinctly and prevent stale discovery from reviving their configuration.
+- Preserve confirmed commit results when an inventory refresh fails; restore wizard navigation after apply.
+- Keep administrator confirmation mandatory; no automatic provider synchronization.
+
 # 1.20.0-dev.10 — lifecycle confirmation choices
 
 Reviewed lifecycle actions now show the configured SSO confirmation option alongside the local ARC administrator password. Every action still requires fresh confirmation; the server retains its unconditional lifecycle guard, CSRF checks, exact-hostname acknowledgement, one-use approval and preview expiration. No authentication setting or saved connection is changed.
