@@ -7,5 +7,6 @@ const fs=require('fs'),vm=require('vm'),assert=require('assert'),path=require('p
  assert(source.includes("const editable=!r.missing"));assert(source.includes('...(editable?'));
  const life=fs.readFileSync(path.join(root,'service-lifecycle.js'),'utf8');assert(life.includes("function showEntries(){$('lifecycle-action').value='delete'"));
  const ui=fs.readFileSync(path.join(root,'management-ui.js'),'utf8');for(const ids of ["['cancel','apply']","['record-preview','record-cancel','record-commit']","['npm-route-lifecycle','npm-route-cancel','npm-route-save']"] )assert(ui.includes(ids));
+ assert(fs.readFileSync(path.join(root,'.dockerignore'),'utf8').includes('!management-ui.js'));
  console.log('PASS: confirmation cancel prevents writes; SMTP test bypasses save; missing edits suppressed; lifecycle action reset; consistent action order.');
 })().catch(e=>{console.error(e);process.exit(1)});
