@@ -2,7 +2,7 @@
 
 # ARC DEV — Address & Record Console
 
-**1.20.0-dev.7 · development beta**
+**1.20.0-dev.8 · development beta**
 
 Manage internal DNS, public DNS, dynamic DNS tracking, and reverse proxy routes from a guided workspace. Advanced inventory views remain available.
 
@@ -57,3 +57,5 @@ Proxy editing preserves assigned certificates/access policies by default. Privil
 DDNS status monitoring and permission to change tracked records are separate connections. Use a dedicated SSH key restricted to ARC’s enrollment helper on the updater host; never use a general-purpose administrator key. Verify the host-key fingerprint and import the private key and trusted host keys through ARC’s DDNS connection settings. Test without saving, then save the connection with administrator confirmation.
 
 The helper implementation is [ddns-enroll.py](ddns-enroll.py). Restricted helper installation is an administrator task on the updater host; a status URL alone does not enable tracking changes. Until that connection is installed and validated, use status-only monitoring and do not select automatic enrollment.
+
+DNS inventory Edit/Delete actions and Add DNS record open a popup. Preview the change, then use Save changes, Create record or Delete record as appropriate. Close, Cancel and Escape discard the draft without changing the provider. Administrator confirmation remains required for saves.

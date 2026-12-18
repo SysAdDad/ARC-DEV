@@ -1,3 +1,9 @@
+# 1.20.0-dev.8 — DNS editor popups
+
+DNS record Edit and Delete actions now open the selected record in a modal, including provider-specific DNS inventories. Add DNS record uses the same popup. Close, Cancel and Escape discard unsaved changes. Save/Create/Delete stays unavailable until a preview succeeds, and saving retains the existing administrator confirmation. Successful changes refresh the inventory and close the editor; failures keep the draft visible. Pending operations cannot be dismissed or submitted twice. Existing local/public A-record dialogs also include an explicit Close control and clearer action labels.
+
+Development branch only. No production or test deployment is included in this update.
+
 # ARC 1.20.0-dev.7 — simpler service workspace and lifecycle review
 
 - Replaced the overlapping template cards/purpose selector with one conditional outcome question. Local-only setup omits web protocol/port fields; related DNS is optional for proxy routes.
