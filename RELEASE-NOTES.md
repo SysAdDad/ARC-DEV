@@ -1,3 +1,9 @@
+# 1.20.0-dev.12
+
+- Refresh the dashboard at both the root URL and its explicit dashboard URL.
+- Prevent phone-width header artwork from overlapping account controls.
+- Add the owner-selected MIT license and tested recovery guidance.
+
 # 1.20.0-dev.11
 
 - Keep table Actions at the right and use consistent dialog Close, Cancel and Save locations.

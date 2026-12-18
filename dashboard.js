@@ -74,6 +74,6 @@
  $('dashboard-search').oninput=()=>{page=0;render();};$('dashboard-status').onchange=()=>{page=0;render();};$('dashboard-kind').onchange=()=>{page=0;sort='name';ascending=true;render();};$('health-prev').onclick=()=>{page--;render();};$('health-next').onclick=()=>{page++;render();};$('dashboard-refresh').onclick=load;
  $('dashboard-check').onclick=async()=>{try{const r=await request('/monitor-check',{});$('dashboard-message').textContent=r.detail;await load();}catch(e){$('dashboard-message').textContent='✕ '+e.message;}};
  load().then(()=>{if(!data)return;$('health-interval').value=data.settings.interval;$('health-threshold').value=data.settings.failure_threshold;const s=data.smtp;for(const key of ['host','port','security','username','sender'])if(s[key]!==undefined)$('smtp-'+key).value=s[key];$('smtp-enabled').checked=!!s.enabled;$('smtp-secret').placeholder=s.secret_saved?'Password saved':'';$('smtp-recipients').value=(s.recipients||[]).join(', ');customer.value=data.branding?.label||'';picker.set(data.branding?.image||'');});
- setInterval(()=>{if(document.visibilityState==='visible'&&location.hash==='#service-dashboard'&&!dialog.open&&!editing)load();},10000);
+ setInterval(()=>{if(document.visibilityState==='visible'&&['','#service-dashboard'].includes(location.hash)&&!dialog.open&&!editing)load();},10000);
  addEventListener('hashchange',()=>{if(location.hash==='#service-dashboard')load();});
 })();

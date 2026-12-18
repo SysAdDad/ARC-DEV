@@ -2,7 +2,7 @@
 
 # ARC DEV — Address & Record Console
 
-**1.20.0-dev.11 · development beta**
+**1.20.0-dev.12 · development beta**
 
 Manage internal DNS, public DNS, dynamic DNS tracking, and reverse proxy routes from a guided workspace. Advanced inventory views remain available.
 
@@ -61,3 +61,7 @@ The helper implementation is [ddns-enroll.py](ddns-enroll.py). Restricted helper
 DNS inventory Edit/Delete actions and Add DNS record open a popup. Preview the change, then use Save changes, Create record or Delete record as appropriate. Close, Cancel and Escape discard the draft without changing the provider. Administrator confirmation remains required for saves.
 
 Management dialogs use a consistent action row: Preview or Test, Cancel, then Save or Create on the right. Close remains in the dialog heading where provided. Successfully removed services retain a paused historical entry until archived; unexpectedly missing services still report a failure.
+
+## Operations and license
+
+See [operations and recovery](docs/OPERATIONS.md) and [security scope](SECURITY.md). ARC source is licensed under the [MIT License](LICENSE).
