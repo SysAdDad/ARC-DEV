@@ -216,6 +216,23 @@ class Tests(unittest.TestCase):
                 commit.assert_called_once()
                 self.assertEqual(request('/service-commit',{**action,'confirmation':receipt['confirmation']},headers)[0],403)
                 commit.assert_called_once()
+                # Lifecycle removal uses the same mandatory, operation-bound step-up.
+                action = {'plan_id':'reviewed-lifecycle','confirm_name':'service.example.test','acknowledge':True}
+                with patch.object(app.service_lifecycle,'commit',return_value={'ok':True,'results':[]}) as lifecycle:
+                    for password in ['', 'wrong']:
+                        self.assertEqual(request('/service-lifecycle-commit',{**action,'password':password},headers)[0],403)
+                    lifecycle.assert_not_called()
+                    self.assertEqual(request('/service-lifecycle-commit',{**action,'password':'fixture-admin'},headers)[0],200)
+                    lifecycle.assert_called_once();lifecycle.reset_mock()
+                    status,binding,body=request('/auth/confirm/start',{'path':'/service-lifecycle-commit','change':action},headers)
+                    self.assertEqual(status,200);receipt=json.loads(body);query=parse_qs(urlsplit(receipt['url']).query)
+                    self.flow=self.auth.pending[oidc.digest(query['state'][0])].copy();self.token_changes={'auth_time':int(time.time())}
+                    callback_headers={'Cookie':cookie+'; '+binding['Set-Cookie'].split(';')[0]}
+                    self.assertEqual(request('/auth/oidc/callback?state='+query['state'][0]+'&code=fresh-lifecycle',headers=callback_headers)[0],200)
+                    self.assertEqual(request('/service-lifecycle-commit',{**action,'confirmation':receipt['confirmation']},headers)[0],200)
+                    lifecycle.assert_called_once()
+                    self.assertEqual(request('/service-lifecycle-commit',{**action,'confirmation':receipt['confirmation']},headers)[0],403)
+                    lifecycle.assert_called_once()
                 with patch.object(oidc,'AUTH',None):
                     app.SETTINGS.write_text('on')
                     self.assertEqual(request('/login-branding',headers=basic)[0],404)

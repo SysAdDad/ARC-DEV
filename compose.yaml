@@ -2,7 +2,7 @@ name: arc-dev
 services:
   arc-dev:
     container_name: ARC-DEV
-    image: arc-dev:1.20.0-dev.8
+    image: arc-dev:1.20.0-dev.9
     pull_policy: build
     build: .
     environment:

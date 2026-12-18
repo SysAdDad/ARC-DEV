@@ -1,3 +1,7 @@
+# 1.20.0-dev.9 — lifecycle confirmation choices
+
+Reviewed lifecycle actions now show the configured SSO confirmation option alongside the local ARC administrator password. Every action still requires fresh confirmation; the server retains its unconditional lifecycle guard, CSRF checks, exact-hostname acknowledgement, one-use approval and preview expiration. No authentication setting or saved connection is changed.
+
 # 1.20.0-dev.8 — DNS editor popups
 
 DNS record Edit and Delete actions now open the selected record in a modal, including provider-specific DNS inventories. Add DNS record uses the same popup. Close, Cancel and Escape discard unsaved changes. Save/Create/Delete stays unavailable until a preview succeeds, and saving retains the existing administrator confirmation. Successful changes refresh the inventory and close the editor; failures keep the draft visible. Pending operations cannot be dismissed or submitted twice. Existing local/public A-record dialogs also include an explicit Close control and clearer action labels.
