@@ -2,7 +2,7 @@
 
 # ARC DEV — Address & Record Console
 
-**1.20.0-dev.12 · development beta**
+**1.20.0-dev.13 · development beta**
 
 Manage internal DNS, public DNS, dynamic DNS tracking, and reverse proxy routes from a guided workspace. Advanced inventory views remain available.
 

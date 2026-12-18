@@ -1,7 +1,7 @@
 FROM python:3.13-slim
 RUN apt-get update && apt-get install -y --no-install-recommends openssh-client && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
-COPY requirements.txt ./
+COPY requirements.txt LICENSE ./
 RUN pip install --no-cache-dir -r requirements.txt
 COPY oidc_auth.py auth-ui.js login_branding.py login.html provider-icons.json ./
 COPY service_lifecycle.py service-lifecycle.js module-workspace.js management-ui.js record_types.py dns_records.py dns-records.js monitoring.py dashboard.js service_workflow.py service-workflow.js app.py index.html cloudflare-zones.template.json providers.py provider-catalog.json provider-ui.js onboarding.py setup-wizard.js ./

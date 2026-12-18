@@ -98,7 +98,7 @@ def connection_info():
 def save_connections(change):
     supplied = change.pop("password", "")
     if change.get("save") is True and (not isinstance(supplied, str) or not hmac.compare_digest(supplied.encode(), KEY.encode())):
-        raise PermissionError("Administrator password confirmation failed.")
+        raise PermissionError("ARC administrator password was not accepted. Use this ARC instance’s local administrator password, not your SSO or provider password; or choose Confirm with SSO.")
     with DEMO_LOCK:
         updates = {}
         token = change.get("CF_READ_TOKEN", "")
@@ -760,7 +760,7 @@ def issue_npm_certificate(certificates, headers, names):
     except HTTPError as exc:
         if exc.code in (401, 403):
             raise ValueError("NPM denied certificate issuance. Check the service account's Certificates permissions.") from None
-        raise ValueError("NPM did not issue the certificate. HTTP validation must reach this NPM server from the public internet on port 80. Check public DNS, firewall/NAT and NPM's issuance log before retrying. No proxy route was created by this request.") from None
+        raise ValueError("NPM did not confirm certificate issuance. Check its certificate list and issuance log before retrying. HTTP validation requires every hostname to reach NPM from the public internet on port 80, including secondary validation locations. A successful check from your LAN does not prove this. If port 80 cannot be reached, issue a DNS-challenge certificate in NPM and then select it in ARC. Existing routes and certificates are left unchanged by this failed request.") from None
     except OSError:
         raise ValueError("Certificate issuance was not confirmed. Check NPM's certificate list and issuance log before retrying.") from None
     if not eligible_certificates([issued], names):
@@ -1320,7 +1320,7 @@ def dispatch_change(path, change):
     if path == "/ddns-connection":
         password = change.get("password", "")
         if change.get("save") is True and (not isinstance(password, str) or not hmac.compare_digest(password.encode(), KEY.encode())):
-            raise PermissionError("Administrator password confirmation failed.")
+            raise PermissionError("ARC administrator password was not accepted. Use this ARC instance’s local administrator password, not your SSO or provider password; or choose Confirm with SSO.")
         with DEMO_LOCK:
             return ddns_connection_change(change)
     if path == "/provider-test":
@@ -1333,7 +1333,7 @@ def dispatch_change(path, change):
             if not isinstance(password, str) or not hmac.compare_digest(
                 password.encode(), CONFIRMATION_KEY.encode()
             ):
-                raise PermissionError("Administrator password confirmation failed.")
+                raise PermissionError("ARC administrator password was not accepted. Use this ARC instance’s local administrator password, not your SSO or provider password; or choose Confirm with SSO.")
         if path == "/login-branding-admin":
             if not oidc_auth.AUTH:
                 raise ValueError("SSO is not enabled.")

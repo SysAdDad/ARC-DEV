@@ -239,45 +239,49 @@ class OIDC:
             flow = self.pending.pop(digest(state[0]), None)
         if not flow or not binding or not hmac.compare_digest(flow['binding'], digest(binding)):
             raise LoginError('Sign-in expired or did not start in this browser.')
-        if flow.get('confirmation'):
-            # Mark failed until all token, freshness, identity and session checks pass.
+        try:
+            basic = base64.b64encode((self.config.client_id + ':' + self.config.client_secret).encode()).decode()
+            result = self.json_request(self.discovery()['token_endpoint'],
+                urlencode(dict(grant_type='authorization_code', code=code[0], redirect_uri=self.config.callback,
+                               code_verifier=flow['verifier'])).encode(),
+                {'Content-Type': 'application/x-www-form-urlencoded', 'Authorization': 'Basic ' + basic})
+            identity = self.validate_token(result['id_token'], flow['nonce'])
+            claims = self.jwt.decode(result['id_token'], options={'verify_signature': False})
+            if 'at_hash' in claims:
+                access = result.get('access_token', '')
+                expected = base64.urlsafe_b64encode(hashlib.sha256(access.encode()).digest()[:16]).rstrip(b'=').decode()
+                if not access or not isinstance(claims['at_hash'], str) or not hmac.compare_digest(claims['at_hash'], expected):
+                    raise LoginError('Access token hash did not match.')
+            if flow.get('confirmation'):
+                auth_time = claims.get('auth_time')
+                session = self.session(headers)
+                with self.lock:
+                    grant = self.confirmations.get(flow['confirmation'])
+                    if (not grant or not session or
+                            grant['sid'] != digest(self.read_cookie(headers, self.SESSION_COOKIE)) or
+                            identity['sub'] != grant['sub'] or identity['sub'] != session['identity']['sub'] or
+                            isinstance(auth_time, bool) or not isinstance(auth_time, (int, float)) or
+                            not flow['started'] - 5 <= auth_time <= time.time() + 5):
+                        raise LoginError('The provider could not confirm a fresh sign-in by the same user. Use ARC administrator password instead.')
+                    grant.update(approved=True, failed=False, expires=time.time() + 90)
+                return None
+            sid = secrets.token_urlsafe(32)
             with self.lock:
-                grant = self.confirmations.get(flow['confirmation'])
-                if grant:
-                    grant['failed'] = True
-        basic = base64.b64encode((self.config.client_id + ':' + self.config.client_secret).encode()).decode()
-        result = self.json_request(self.discovery()['token_endpoint'],
-            urlencode(dict(grant_type='authorization_code', code=code[0], redirect_uri=self.config.callback,
-                           code_verifier=flow['verifier'])).encode(),
-            {'Content-Type': 'application/x-www-form-urlencoded', 'Authorization': 'Basic ' + basic})
-        identity = self.validate_token(result['id_token'], flow['nonce'])
-        claims = self.jwt.decode(result['id_token'], options={'verify_signature': False})
-        if 'at_hash' in claims:
-            access = result.get('access_token', '')
-            expected = base64.urlsafe_b64encode(hashlib.sha256(access.encode()).digest()[:16]).rstrip(b'=').decode()
-            if not access or not isinstance(claims['at_hash'], str) or not hmac.compare_digest(claims['at_hash'], expected):
-                raise LoginError('Access token hash did not match.')
-        if flow.get('confirmation'):
-            auth_time = claims.get('auth_time')
-            session = self.session(headers)
-            with self.lock:
-                grant = self.confirmations.get(flow['confirmation'])
-                if (not grant or not session or
-                        grant['sid'] != digest(self.read_cookie(headers, self.SESSION_COOKIE)) or
-                        identity['sub'] != grant['sub'] or identity['sub'] != session['identity']['sub'] or
-                        isinstance(auth_time, bool) or not isinstance(auth_time, (int, float)) or
-                        not flow['started'] - 5 <= auth_time <= time.time() + 5):
-                    raise LoginError('The provider could not confirm a fresh sign-in by the same user. Use ARC administrator password instead.')
-                grant.update(approved=True, failed=False, expires=time.time() + 90)
-            return None
-        sid = secrets.token_urlsafe(32)
-        with self.lock:
-            self.prune()
-            if len(self.sessions) >= 4096:
-                raise LoginError('Too many active sessions.')
-            self.sessions[digest(sid)] = dict(identity=identity, csrf=secrets.token_urlsafe(32),
-                                             expires=time.time() + self.config.session_seconds)
-        return self.cookie(self.SESSION_COOKIE, sid, self.config.session_seconds)
+                self.prune()
+                if len(self.sessions) >= 4096:
+                    raise LoginError('Too many active sessions.')
+                self.sessions[digest(sid)] = dict(identity=identity, csrf=secrets.token_urlsafe(32),
+                                                 expires=time.time() + self.config.session_seconds)
+            return self.cookie(self.SESSION_COOKIE, sid, self.config.session_seconds)
+        except Exception:
+            # Pollers must see pending while the provider exchange is in progress.
+            # Report failure only after validation has actually failed.
+            if flow.get('confirmation'):
+                with self.lock:
+                    grant = self.confirmations.get(flow['confirmation'])
+                    if grant:
+                        grant.update(approved=False, failed=True)
+            raise
 
     def session(self, headers):
         sid = self.read_cookie(headers, self.SESSION_COOKIE)

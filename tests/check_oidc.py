@@ -125,6 +125,32 @@ class Tests(unittest.TestCase):
         callback_headers = {**browser, 'Cookie': browser['Cookie'] + '; ' + binding.split(';')[0]}
         return token, action, browser, {'state': query['state'], 'code': ['fresh-code']}, callback_headers
 
+    def test_confirmation_stays_pending_during_provider_exchange(self):
+        token, action, browser, args, headers = self.confirmation()
+        original = self.auth.json_request
+        observed = []
+        def exchange(url, data=None, headers=None):
+            if url.endswith('token'):
+                observed.append(self.auth.confirmation_status(browser, token))
+            return original(url, data, headers)
+        self.auth.json_request = exchange
+        self.auth.callback(args, headers)
+        self.assertEqual(observed, [{'approved': False, 'failed': False}])
+        self.assertTrue(self.auth.confirmation_status(browser, token)['approved'])
+        self.auth.consume_confirmation(browser, token, '/service-commit', action)
+
+    def test_confirmation_reports_real_exchange_failure(self):
+        token, action, browser, args, headers = self.confirmation()
+        def unavailable(*a, **kw):
+            raise OSError('fixture provider unavailable')
+        self.auth.json_request = unavailable
+        with self.assertRaises(OSError):
+            self.auth.callback(args, headers)
+        self.assertEqual(self.auth.confirmation_status(browser, token),
+                         {'approved': False, 'failed': True})
+        with self.assertRaises(oidc.LoginError):
+            self.auth.consume_confirmation(browser, token, '/service-commit', action)
+
     def test_step_up_identity_freshness_binding_expiry_and_replay(self):
         for changes in ({}, {'auth_time': int(time.time())-600}, {'auth_time': int(time.time())+60},
                         {'auth_time': True}, {'auth_time': int(time.time()), 'sub': 'different-user'},
