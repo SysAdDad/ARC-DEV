@@ -1,3 +1,11 @@
+# 1.20.0-dev.10
+
+- Distinguish verified removal from an unexpected missing service; hide stale provider edit actions and retain audit history.
+- Support operation-bound fresh SSO confirmation for dashboard changes; test email does not save settings or ask for an administrator password.
+- Reset lifecycle selection on reinspection; cover partial removal failure and recovery.
+- Standardize management action bars: preview/test, cancel, then save at the right; destructive actions remain visibly separate.
+- Group connection settings, expose alternative provider setup in guided mode, clarify DDNS connection imports and the administration-path protection checklist.
+
 ## 1.20.0-dev.1 — DNS records and dashboard classification
 
 - Explicit provider-capability DNS record creation/edit/deletion, including local CNAME and IPv6.

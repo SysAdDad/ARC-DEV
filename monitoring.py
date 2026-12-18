@@ -140,6 +140,7 @@ def discover(ctx):
                 item.setdefault('blocked_paths',definition.get('blocked_paths',[]))
             inferred=bool(item.get('proxy') or item.get('external_proxy') or item.get('backend') or wizard.get(name,{}).get('backend'))
             item['category']='service' if item.get('classification')=='service' or item.get('classification','auto')=='auto' and inferred else 'dns-only'
+            item.pop('removed',None);item.pop('removed_at',None);item.pop('last_known',None)
             item['missing']=False;item['discovery_errors']=errors;item['seen']=now
             old[name]=item
         for name,item in old.items():
@@ -212,9 +213,24 @@ def probe_backend(host,port,scheme,local_hint=False):
     except (OSError,TimeoutError,socket.gaierror):return [result('backend','network' if local else 'unknown',NETWORK_NOTE if local else 'Backend could not be reached from ARC.')]
 
 
+def mark_removed(name):
+    """Called only after a complete, independently verified lifecycle removal."""
+    with LOCK:
+        rows=services()
+        if name not in rows:return
+        row=rows[name]
+        row['last_known']={k:row.get(k) for k in ('dns','proxy','external_proxy')}
+        row.update(dns=[],proxy=None,external_proxy=None,missing=True,removed=True,removed_at=time.time(),failures=0)
+        row['checks']=[result('configuration','paused','Intentionally removed through ARC. Audit history is retained; archive this entry when finished.')]
+        row.update(status='paused',checked=time.time())
+        write('monitor-services.json',rows)
+
+
 def check_one(ctx,item,ddns):
     checks=[]
     if not item.get('monitoring',True):return [result('monitoring','paused','Monitoring paused for this service.')]
+    if item.get('removed'):
+        return [result('configuration','paused','Intentionally removed through ARC. Audit history is retained; archive this entry when finished.')]
     if item.get('missing'):
         return [result('configuration','fail','Previously discovered entries are no longer present. Review or archive this dashboard service.')]
     for target in item.get('discovery_errors',[]):

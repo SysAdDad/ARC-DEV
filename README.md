@@ -2,7 +2,7 @@
 
 # ARC DEV — Address & Record Console
 
-**1.20.0-dev.9 · development beta**
+**1.20.0-dev.10 · development beta**
 
 Manage internal DNS, public DNS, dynamic DNS tracking, and reverse proxy routes from a guided workspace. Advanced inventory views remain available.
 
@@ -59,3 +59,5 @@ DDNS status monitoring and permission to change tracked records are separate con
 The helper implementation is [ddns-enroll.py](ddns-enroll.py). Restricted helper installation is an administrator task on the updater host; a status URL alone does not enable tracking changes. Until that connection is installed and validated, use status-only monitoring and do not select automatic enrollment.
 
 DNS inventory Edit/Delete actions and Add DNS record open a popup. Preview the change, then use Save changes, Create record or Delete record as appropriate. Close, Cancel and Escape discard the draft without changing the provider. Administrator confirmation remains required for saves.
+
+Management dialogs use a consistent action row: Preview or Test, Cancel, then Save or Create on the right. Close remains in the dialog heading where provided. Successfully removed services retain a paused historical entry until archived; unexpectedly missing services still report a failure.

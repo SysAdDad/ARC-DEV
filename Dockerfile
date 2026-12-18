@@ -4,7 +4,7 @@ WORKDIR /app
 COPY requirements.txt ./
 RUN pip install --no-cache-dir -r requirements.txt
 COPY oidc_auth.py auth-ui.js login_branding.py login.html provider-icons.json ./
-COPY service_lifecycle.py service-lifecycle.js module-workspace.js record_types.py dns_records.py dns-records.js monitoring.py dashboard.js service_workflow.py service-workflow.js app.py index.html cloudflare-zones.template.json providers.py provider-catalog.json provider-ui.js onboarding.py setup-wizard.js ./
+COPY service_lifecycle.py service-lifecycle.js module-workspace.js management-ui.js record_types.py dns_records.py dns-records.js monitoring.py dashboard.js service_workflow.py service-workflow.js app.py index.html cloudflare-zones.template.json providers.py provider-catalog.json provider-ui.js onboarding.py setup-wizard.js ./
 RUN groupadd -g 65532 dns-editor \
     && useradd -u 65532 -g 65532 -M -d /state -s /usr/sbin/nologin dns-editor \
     && install -d -o 65532 -g 65532 /state

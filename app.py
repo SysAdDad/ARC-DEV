@@ -1658,6 +1658,8 @@ class Handler(BaseHTTPRequestHandler):
             return
         if not self.authorized():
             return
+        if self.path == "/management-ui.js":
+            return self.send(200, Path(__file__).with_name("management-ui.js").read_bytes(), "application/javascript; charset=utf-8")
         if self.path == "/dns-records.js":
             return self.send(200, Path(__file__).with_name("dns-records.js").read_bytes(), "application/javascript; charset=utf-8")
         if self.path == "/dns-record-capabilities":
@@ -1815,9 +1817,18 @@ class Handler(BaseHTTPRequestHandler):
                         return self.send(200, {"ok": True, "detail": "Checks are already running."})
                     monitoring.WAKE.set()
                     return self.send(200, {"ok": True, "detail": "Checks queued. Results refresh automatically."})
+                if 'confirmation' in change:
+                    if not oidc_auth.AUTH:
+                        raise PermissionError('SSO confirmation is not enabled.')
+                    try:
+                        oidc_auth.AUTH.consume_confirmation(self.headers, change.pop('confirmation'), self.path, change)
+                    except oidc_auth.LoginError as exc:
+                        raise PermissionError(str(exc)) from exc
+                    # Keep existing per-operation password checks intact after validated step-up.
+                    change['password'] = CONFIRMATION_KEY
                 if self.path in ("/monitor-service", "/monitor-settings", "/monitor-smtp", "/monitor-smtp-test", "/customer-image", "/customer-branding"):
                     supplied = change.pop("password", "")
-                    if self.path!="/monitor-smtp-test" and (not isinstance(supplied, str) or not KEY or not hmac.compare_digest(supplied.encode(), KEY.encode())):
+                    if self.path!="/monitor-smtp-test" and (not isinstance(supplied, str) or not CONFIRMATION_KEY or not hmac.compare_digest(supplied.encode(), CONFIRMATION_KEY.encode())):
                         raise PermissionError("Administrator password confirmation is required for dashboard settings.")
                     actions = {"/monitor-service": monitoring.save_service, "/monitor-settings": monitoring.save_settings,
                                "/monitor-smtp": monitoring.save_smtp, "/monitor-smtp-test": lambda d: monitoring.save_smtp(d, True),
@@ -1829,15 +1840,6 @@ class Handler(BaseHTTPRequestHandler):
                     return self.send(200, value)
                 if self.path == "/setup-progress":
                     return self.send(200,onboarding.save(change,providers.catalog()))
-                if 'confirmation' in change:
-                    if not oidc_auth.AUTH:
-                        raise PermissionError('SSO confirmation is not enabled.')
-                    try:
-                        oidc_auth.AUTH.consume_confirmation(self.headers, change.pop('confirmation'), self.path, change)
-                    except oidc_auth.LoginError as exc:
-                        raise PermissionError(str(exc)) from exc
-                    # Keep existing per-operation password checks intact after validated step-up.
-                    change['password'] = CONFIRMATION_KEY
                 self.send(200, check_records(change) if self.path == "/checks" else guarded_demo_write(self.path, change))
             else:
                 with DEMO_LOCK:

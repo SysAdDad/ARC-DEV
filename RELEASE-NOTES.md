@@ -1,4 +1,4 @@
-# 1.20.0-dev.9 — lifecycle confirmation choices
+# 1.20.0-dev.10 — lifecycle confirmation choices
 
 Reviewed lifecycle actions now show the configured SSO confirmation option alongside the local ARC administrator password. Every action still requires fresh confirmation; the server retains its unconditional lifecycle guard, CSRF checks, exact-hostname acknowledgement, one-use approval and preview expiration. No authentication setting or saved connection is changed.
 

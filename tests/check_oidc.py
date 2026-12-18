@@ -233,6 +233,21 @@ class Tests(unittest.TestCase):
                     lifecycle.assert_called_once()
                     self.assertEqual(request('/service-lifecycle-commit',{**action,'confirmation':receipt['confirmation']},headers)[0],403)
                     lifecycle.assert_called_once()
+                # Dashboard writes support the same fresh proof, with mandatory guards.
+                action={'name':'service.example.test','monitoring':False}
+                with patch.object(app.monitoring,'save_service',return_value={'ok':True}) as save_monitor:
+                    for password in ['', 'wrong']:
+                        self.assertEqual(request('/monitor-service',{**action,'password':password},headers)[0],403)
+                    save_monitor.assert_not_called()
+                    status,binding,body=request('/auth/confirm/start',{'path':'/monitor-service','change':action},headers)
+                    self.assertEqual(status,200);receipt=json.loads(body);query=parse_qs(urlsplit(receipt['url']).query)
+                    self.flow=self.auth.pending[oidc.digest(query['state'][0])].copy();self.token_changes={'auth_time':int(time.time())}
+                    callback_headers={'Cookie':cookie+'; '+binding['Set-Cookie'].split(';')[0]}
+                    self.assertEqual(request('/auth/oidc/callback?state='+query['state'][0]+'&code=fresh-dashboard',headers=callback_headers)[0],200)
+                    self.assertEqual(request('/monitor-service',{**action,'confirmation':receipt['confirmation']},headers)[0],200)
+                    save_monitor.assert_called_once()
+                    self.assertEqual(request('/monitor-service',{**action,'confirmation':receipt['confirmation']},headers)[0],403)
+                    save_monitor.assert_called_once()
                 with patch.object(oidc,'AUTH',None):
                     app.SETTINGS.write_text('on')
                     self.assertEqual(request('/login-branding',headers=basic)[0],404)

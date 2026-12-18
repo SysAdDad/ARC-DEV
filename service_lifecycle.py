@@ -188,4 +188,9 @@ def commit(ctx, data):
             results.append(dict(destination=step['label'], ok=False, detail='Not confirmed. Refresh its inventory before retrying; earlier confirmed changes remain.'))
             results.extend(dict(destination=r['label'], ok=False, detail='Not attempted after the previous failure.') for r in plan['steps'][index + 1:])
             break
-    return dict(ok=all(r['ok'] for r in results), results=results, name=current['name'])
+    ok=all(r['ok'] for r in results)
+    if ok and plan['action']=='delete' and ctx.get('monitoring'):
+        after=snapshot(ctx,current['name'])
+        if not after['errors'] and not after['entries']:
+            ctx['monitoring'].mark_removed(current['name'])
+    return dict(ok=ok, results=results, name=current['name'])

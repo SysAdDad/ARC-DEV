@@ -35,6 +35,14 @@ with patch.object(dns_records,'capabilities',return_value={'destinations':[{'id'
  rejects(lambda:life.commit(ctx,dict(plan_id=p['plan_id'],confirm_name='other.example.com',acknowledge=True)))
  dns[0]['value']='1.1.1.1';rejects(lambda:commit(p));assert not writes;dns[0]['value']='8.8.8.8'
  p=preview(inspect(),all=True);assert commit(p)['ok'];assert writes==['ddns','npm','dns'];rejects(lambda:commit(p))
+ # Failure stops later actions; fresh inspection recovers only the remaining work.
+ dns.append({'id':'a','name':name,'type':'A','value':'8.8.8.8','editable':True,'ttl':1})
+ route.update(id=7,domain_names=[name],modified_on='failure',enabled=True);tracked=True;writes.clear()
+ p=preview(inspect(),all=True)
+ with patch.dict(ctx,{'npm_delete':lambda data:(_ for _ in ()).throw(OSError('fixture outage'))}):
+  failed=commit(p);assert not failed['ok'];assert writes==['ddns'];assert dns and route
+ assert len(inspect()['entries'])==2
+ recovered=commit(preview(inspect(),all=True));assert recovered['ok'];assert writes==['ddns','npm','dns'];assert not dns and not route
  # Disable/re-enable only the route, leaving DNS/tracking alone.
  route.update(id=7,domain_names=[name],modified_on='two',enabled=True);writes.clear()
  i=inspect();keys=[r['key'] for r in i['entries'] if r['module']=='npm'];assert commit(preview(i,'disable',keys))['ok'];assert writes==['disable'] and route['enabled'] is False
