@@ -207,7 +207,7 @@
           "Unused host port",
           "Persistent settings volume"
         ],
-        "notes": "Use compose.arcane.yaml. Build the pinned public release, then start the project.",
+        "notes": "Use compose.arcane.yaml. Synchronize the complete dev branch, then build and start the project.",
         "docs": "https://getarcane.app/docs/docker/projects"
       },
       {

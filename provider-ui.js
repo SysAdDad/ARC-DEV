@@ -102,7 +102,7 @@ function providerDeploymentSetup(){
   label.append(select);section.append(label);
   const detail=document.createElement('p'),required=document.createElement('ul'),links=document.createElement('p');
   const docs=document.createElement('a');docs.textContent='Manager documentation';docs.target='_blank';docs.rel='noopener noreferrer';
-  const guide=document.createElement('a');guide.textContent='ARC installation guide';guide.href='https://github.com/SysAdDad/ARC-DEV/blob/main/DEPLOYMENT-OPTIONS.md';guide.target='_blank';guide.rel='noopener noreferrer';
+  const guide=document.createElement('a');guide.textContent='ARC installation guide';guide.href='https://github.com/SysAdDad/ARC-DEV/blob/dev/DEPLOYMENT-OPTIONS.md';guide.target='_blank';guide.rel='noopener noreferrer';
   links.append(docs,' · ',guide);section.append(detail,required,links);
   const disclosure=document.createElement('p');disclosure.className='note';disclosure.textContent=data.validation;section.append(disclosure);
   const status=document.createElement('p');status.className='note';status.textContent='This choice is saved only in this browser. It does not deploy, reconnect or migrate ARC.';section.append(status);
